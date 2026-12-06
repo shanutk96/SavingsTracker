@@ -124,7 +124,7 @@ const AddEntryModal = ({ isOpen, onClose, onSave, editingEntry, existingEntries 
                 {error && (
                     <div style={{
                         padding: '0.75rem',
-                        background: 'rgba(239, 68, 68, 0.1)',
+                        background: 'var(--color-danger-bg)',
                         color: 'var(--color-danger)',
                         borderRadius: 'var(--radius-md)',
                         fontSize: '0.875rem',

@@ -3,30 +3,40 @@ import { X } from 'lucide-react';
 
 const Modal = ({ isOpen, onClose, title, children, zIndex = 50 }) => {
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'unset';
-        }
+        if (!isOpen) return;
+        document.body.style.overflow = 'hidden';
+
+        const handleEscape = (event) => {
+            if (event.key === 'Escape') {
+                onClose();
+            }
+        };
+        document.addEventListener('keydown', handleEscape);
         return () => {
             document.body.style.overflow = 'unset';
+            document.removeEventListener('keydown', handleEscape);
         };
-    }, [isOpen]);
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
     return (
-        <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            zIndex: zIndex,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-        }}>
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
+            style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                zIndex: zIndex,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+            }}
+        >
             {/* Backdrop */}
             <div
                 onClick={onClose}
@@ -36,21 +46,15 @@ const Modal = ({ isOpen, onClose, title, children, zIndex = 50 }) => {
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    background: 'rgba(0, 0, 0, 0.4)',
+                    background: 'var(--color-overlay)',
                     backdropFilter: 'blur(4px)',
                 }}
             />
 
             {/* Content */}
             <div
-                className="card"
+                className="card modal-card"
                 style={{
-                    position: 'relative',
-                    width: '100%',
-                    maxWidth: '500px',
-                    margin: '1rem',
-                    maxHeight: '90vh',
-                    overflowY: 'auto',
                     animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
                 }}
             >
@@ -58,13 +62,16 @@ const Modal = ({ isOpen, onClose, title, children, zIndex = 50 }) => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginBottom: '1.5rem'
+                    gap: '0.75rem',
+                    marginBottom: '1.25rem'
                 }}>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>{title}</h2>
+                    <h2 style={{ fontSize: '1.2rem', fontWeight: 600, margin: 0 }}>{title}</h2>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close modal"
                         className="btn btn-ghost"
-                        style={{ padding: '0.5rem' }}
+                        style={{ padding: '0.5rem', minWidth: '44px', minHeight: '44px' }}
                     >
                         <X size={20} />
                     </button>

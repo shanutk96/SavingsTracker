@@ -3,7 +3,8 @@ import { useData } from '../../context/DataContext';
 import Button from '../UI/Button';
 import ConfirmModal from '../UI/ConfirmModal';
 import Modal from '../UI/Modal';
-import { Plus, Trash2, CheckSquare, Square, Calculator, SquarePen, Check, X, CheckCircle, ArrowRight, Settings, ChevronLeft, ChevronRight, Clock, Calendar, MoreVertical, ChevronDown, ChevronUp, PlusCircle } from 'lucide-react';
+import RowActionsMenu from '../UI/RowActionsMenu';
+import { Plus, Trash2, CheckSquare, Square, Calculator, SquarePen, Check, X, CheckCircle, ArrowRight, Settings, ChevronLeft, ChevronRight, Clock, Calendar, ChevronDown, ChevronUp, PlusCircle, MoreVertical } from 'lucide-react';
 
 const CreditCardPage = () => {
     const {
@@ -234,7 +235,6 @@ const CreditCardPage = () => {
     const [tempCardName, setTempCardName] = useState('');
     const [tempBillDay, setTempBillDay] = useState('');
     const [deleteListConfig, setDeleteListConfig] = useState({ isOpen: false, cardName: null });
-    const [activeDropdownCard, setActiveDropdownCard] = useState(null);
 
     const handleSaveRename = async (oldName) => {
         const targetName = tempCardName.trim();
@@ -359,9 +359,9 @@ const CreditCardPage = () => {
                 </div>
 
                 {/* Card Manager Modal */}
-                <Modal isOpen={isManagerOpen} onClose={() => { setIsManagerOpen(false); setActiveDropdownCard(null); }} title="Manage Cards">
-                    <div style={{ padding: '1.5rem' }}>
-                        <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+                <Modal isOpen={isManagerOpen} onClose={() => setIsManagerOpen(false)} title="Manage Cards">
+                    <div>
+                        <p style={{ color: 'var(--color-text-muted)', marginBottom: '1rem', fontSize: '0.875rem' }}>
                             Edit or delete your saved cards. Renaming a card will update it across all past transactions globally.
                         </p>
 
@@ -372,12 +372,19 @@ const CreditCardPage = () => {
                             position: 'relative',
                             overflow: 'visible'
                         }}>
-                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
+                                <colgroup>
+                                    <col />
+                                    <col style={{ width: '68px' }} />
+                                    <col style={{ width: '52px' }} />
+                                </colgroup>
                                 <thead>
-                                    <tr style={{ borderBottom: '2px solid var(--color-border)', background: 'var(--color-bg-subtle)' }}>
-                                        <th style={{ textAlign: 'left', padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--color-text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Card Name</th>
-                                        <th style={{ textAlign: 'center', padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--color-text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', width: '100px' }}>Bill Day</th>
-                                        <th style={{ textAlign: 'right', padding: '0.75rem 1rem', fontWeight: 600, color: 'var(--color-text-muted)', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.05em', width: '100px' }}>Actions</th>
+                                    <tr style={{ borderBottom: '1px solid var(--color-border)', background: 'var(--color-bg-subtle)' }}>
+                                        <th style={{ textAlign: 'left', padding: '0.55rem 0.65rem', fontWeight: 600, color: 'var(--color-text-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Card</th>
+                                        <th style={{ textAlign: 'center', padding: '0.55rem 0.4rem', fontWeight: 600, color: 'var(--color-text-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.04em', whiteSpace: 'nowrap' }}>Day</th>
+                                        <th style={{ textAlign: 'center', padding: '0.55rem 0.4rem', width: '52px', color: 'var(--color-text-muted)' }} aria-label="Actions" title="Actions">
+                                            <MoreVertical size={14} aria-hidden="true" style={{ opacity: 0.7, verticalAlign: 'middle' }} />
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -396,181 +403,70 @@ const CreditCardPage = () => {
                                             >
                                                 {isEditing ? (
                                                     <>
-                                                        <td style={{ padding: '0.5rem 1rem' }}>
-                                                             <input
-                                                                 autoFocus
-                                                                 type="text"
-                                                                 value={tempCardName}
-                                                                 onChange={(e) => setTempCardName(e.target.value)}
-                                                                 className="input-field"
-                                                                 style={{ padding: '0.4rem 0.6rem', width: '100%', minHeight: '34px', fontSize: '0.85rem' }}
-                                                             />
+                                                        <td style={{ padding: '0.45rem 0.5rem' }}>
+                                                            <input
+                                                                autoFocus
+                                                                type="text"
+                                                                value={tempCardName}
+                                                                onChange={(e) => setTempCardName(e.target.value)}
+                                                                className="input-field"
+                                                                style={{ padding: '0.35rem 0.5rem', width: '100%', minHeight: '36px', fontSize: '0.85rem' }}
+                                                            />
                                                         </td>
-                                                        <td style={{ padding: '0.5rem 1rem', textAlign: 'center' }}>
-                                                             <input
-                                                                 type="number"
-                                                                 min="1"
-                                                                 max="31"
-                                                                 placeholder="DD"
-                                                                 value={tempBillDay}
-                                                                 onChange={(e) => setTempBillDay(e.target.value)}
-                                                                 className="input-field"
-                                                                 style={{ padding: '0.4rem 0.6rem', width: '65px', minHeight: '34px', fontSize: '0.85rem', textAlign: 'center', margin: '0 auto' }}
-                                                             />
+                                                        <td style={{ padding: '0.45rem 0.35rem', textAlign: 'center' }}>
+                                                            <input
+                                                                type="number"
+                                                                min="1"
+                                                                max="31"
+                                                                placeholder="DD"
+                                                                value={tempBillDay}
+                                                                onChange={(e) => setTempBillDay(e.target.value)}
+                                                                className="input-field"
+                                                                style={{ padding: '0.35rem 0.25rem', width: '52px', minHeight: '36px', fontSize: '0.85rem', textAlign: 'center', margin: '0 auto' }}
+                                                            />
                                                         </td>
-                                                        <td style={{ padding: '0.5rem 1rem', textAlign: 'right' }}>
-                                                             <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
-                                                                 <button
-                                                                     onClick={() => handleSaveRename(card)}
-                                                                     style={{ background: 'var(--color-success)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.45rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
-                                                                     title="Save"
-                                                                 >
-                                                                     <Check size={14} />
-                                                                 </button>
-                                                                 <button
-                                                                     onClick={() => setEditingCardName(null)}
-                                                                     style={{ background: 'var(--color-text-muted)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.45rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
-                                                                     title="Cancel"
-                                                                 >
-                                                                     <X size={14} />
-                                                                 </button>
-                                                             </div>
+                                                        <td style={{ padding: '0.45rem 0.35rem', textAlign: 'center' }}>
+                                                            <div style={{ display: 'flex', gap: '3px', justifyContent: 'center' }}>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => handleSaveRename(card)}
+                                                                    style={{ background: 'var(--color-success)', color: 'var(--color-on-primary)', border: 'none', borderRadius: '4px', padding: '0.35rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                                                                    title="Save"
+                                                                    aria-label="Save card"
+                                                                >
+                                                                    <Check size={13} />
+                                                                </button>
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setEditingCardName(null)}
+                                                                    style={{ background: 'var(--color-text-muted)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.35rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }}
+                                                                    title="Cancel"
+                                                                    aria-label="Cancel card edit"
+                                                                >
+                                                                    <X size={13} />
+                                                                </button>
+                                                            </div>
                                                         </td>
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <td style={{ padding: '0.75rem 1rem', fontWeight: 500, color: 'var(--color-text-main)' }}>
-                                                             {card}
+                                                        <td style={{ padding: '0.6rem 0.65rem', fontWeight: 500, color: 'var(--color-text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                            {card}
                                                         </td>
-                                                        <td style={{ padding: '0.75rem 1rem', textAlign: 'center', fontWeight: 500, color: 'var(--color-text-main)' }}>
-                                                             {cardBillDates[card] || '-'}
+                                                        <td style={{ padding: '0.6rem 0.4rem', textAlign: 'center', fontWeight: 500, color: 'var(--color-text-main)', fontVariantNumeric: 'tabular-nums' }}>
+                                                            {cardBillDates[card] || '-'}
                                                         </td>
-                                                        <td style={{ padding: '0.75rem 1rem', textAlign: 'right', position: 'relative' }}>
-                                                             <div style={{ display: 'inline-block', position: 'relative' }}>
-                                                                 <button
-                                                                     onClick={(e) => {
-                                                                         e.stopPropagation();
-                                                                         setActiveDropdownCard(activeDropdownCard === card ? null : card);
-                                                                     }}
-                                                                     style={{
-                                                                         background: 'transparent',
-                                                                         border: 'none',
-                                                                         cursor: 'pointer',
-                                                                         color: 'var(--color-text-muted)',
-                                                                         padding: '4px',
-                                                                         display: 'inline-flex',
-                                                                         alignItems: 'center',
-                                                                         justifyContent: 'center',
-                                                                         borderRadius: '4px',
-                                                                         transition: 'all 0.15s ease'
-                                                                     }}
-                                                                     className="btn-ghost"
-                                                                     title="Actions"
-                                                                 >
-                                                                     <MoreVertical size={16} />
-                                                                 </button>
- 
-                                                                 {activeDropdownCard === card && (
-                                                                     <>
-                                                                         <div
-                                                                             onClick={(e) => {
-                                                                                 e.stopPropagation();
-                                                                                 setActiveDropdownCard(null);
-                                                                             }}
-                                                                             style={{
-                                                                                 position: 'fixed',
-                                                                                 top: 0,
-                                                                                 left: 0,
-                                                                                 right: 0,
-                                                                                 bottom: 0,
-                                                                                 zIndex: 999,
-                                                                                 background: 'transparent'
-                                                                             }}
-                                                                         />
-                                                                         <div style={{
-                                                                             position: 'absolute',
-                                                                             right: 0,
-                                                                             top: '100%',
-                                                                             background: 'var(--color-bg-surface)',
-                                                                             border: '1px solid var(--color-border)',
-                                                                             borderRadius: '6px',
-                                                                             boxShadow: 'var(--shadow-md)',
-                                                                             zIndex: 1000,
-                                                                             display: 'flex',
-                                                                             flexDirection: 'column',
-                                                                             minWidth: '100px',
-                                                                             padding: '4px 0',
-                                                                             marginTop: '4px',
-                                                                             animation: 'fadeIn 0.15s ease-out'
-                                                                         }} onClick={e => e.stopPropagation()}>
-                                                                             <button
-                                                                                 onClick={() => {
-                                                                                     setActiveDropdownCard(null);
-                                                                                     setEditingCardName(card);
-                                                                                     setTempCardName(card);
-                                                                                     setTempBillDay(cardBillDates[card] || '');
-                                                                                 }}
-                                                                                 style={{
-                                                                                     background: 'transparent',
-                                                                                     border: 'none',
-                                                                                     textAlign: 'left',
-                                                                                     padding: '8px 12px',
-                                                                                     cursor: 'pointer',
-                                                                                     color: 'var(--color-text-main)',
-                                                                                     fontSize: '0.85rem',
-                                                                                     display: 'flex',
-                                                                                     alignItems: 'center',
-                                                                                     gap: '8px',
-                                                                                     width: '100%',
-                                                                                     borderRadius: '4px',
-                                                                                     transition: 'all 0.15s ease'
-                                                                                 }}
-                                                                                 onMouseEnter={e => {
-                                                                                     e.currentTarget.style.background = 'var(--color-primary-light)';
-                                                                                     e.currentTarget.style.color = 'var(--color-primary)';
-                                                                                 }}
-                                                                                 onMouseLeave={e => {
-                                                                                     e.currentTarget.style.background = 'transparent';
-                                                                                     e.currentTarget.style.color = 'var(--color-text-main)';
-                                                                                 }}
-                                                                             >
-                                                                                 <SquarePen size={13} /> Edit
-                                                                             </button>
-                                                                             <button
-                                                                                 onClick={() => {
-                                                                                     setActiveDropdownCard(null);
-                                                                                     promptDeleteCardFromList(card);
-                                                                                 }}
-                                                                                 style={{
-                                                                                     background: 'transparent',
-                                                                                     border: 'none',
-                                                                                     textAlign: 'left',
-                                                                                     padding: '8px 12px',
-                                                                                     cursor: 'pointer',
-                                                                                     color: 'var(--color-danger)',
-                                                                                     fontSize: '0.85rem',
-                                                                                     display: 'flex',
-                                                                                     alignItems: 'center',
-                                                                                     gap: '8px',
-                                                                                     width: '100%',
-                                                                                     borderRadius: '4px',
-                                                                                     transition: 'all 0.15s ease'
-                                                                                 }}
-                                                                                 onMouseEnter={e => {
-                                                                                     e.currentTarget.style.background = 'var(--color-danger-bg)';
-                                                                                     e.currentTarget.style.color = 'var(--color-danger)';
-                                                                                 }}
-                                                                                 onMouseLeave={e => {
-                                                                                     e.currentTarget.style.background = 'transparent';
-                                                                                     e.currentTarget.style.color = 'var(--color-danger)';
-                                                                                 }}
-                                                                             >
-                                                                                 <Trash2 size={13} /> Delete
-                                                                             </button>
-                                                                         </div>
-                                                                     </>
-                                                                 )}
-                                                             </div>
+                                                        <td style={{ padding: '0.4rem 0.35rem', textAlign: 'center', position: 'relative' }}>
+                                                             <RowActionsMenu
+                                                                 onEdit={() => {
+                                                                     setEditingCardName(card);
+                                                                     setTempCardName(card);
+                                                                     setTempBillDay(cardBillDates[card] || '');
+                                                                 }}
+                                                                 onDelete={() => promptDeleteCardFromList(card)}
+                                                                 openUpward={cardSuggestions.length > 2 && index >= cardSuggestions.length - 2}
+                                                                 itemLabel={card}
+                                                             />
                                                         </td>
                                                     </>
                                                 )}
@@ -688,7 +584,7 @@ const CreditCardPage = () => {
                 }}
                 title="Add Credit Card"
             >
-                <div style={{ padding: '1.5rem' }}>
+                <div>
                     <form onSubmit={(e) => { e.preventDefault(); handleAddCard(); }} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
                         <div>
                             <label className="label" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 500, fontSize: '0.9rem' }}>Card Name</label>
@@ -843,7 +739,7 @@ const CardGroup = ({ cardName, items, month, onAdd, onUpdate, onDelete, onRename
             {/* Header Content */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', width: '100%' }}>
                 {/* Row 1: Card Name & Actions on Left, Amount & Paid status on Right */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '1rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '0.5rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                         <h3 style={{ fontWeight: 700, fontSize: '1.05rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', margin: 0 }}>{cardName}</h3>
 
@@ -1005,8 +901,8 @@ const CardGroup = ({ cardName, items, month, onAdd, onUpdate, onDelete, onRename
                                             <button
                                                 onClick={() => handleEditSave(item.id, editFormData)}
                                                 style={{
-                                                    background: 'var(--gradient-primary)',
-                                                    color: 'white',
+                                                    background: 'var(--color-primary)',
+                                                    color: 'var(--color-on-primary)',
                                                     border: 'none',
                                                     borderRadius: '4px',
                                                     padding: '2px 6px',
@@ -1063,13 +959,12 @@ const CardGroup = ({ cardName, items, month, onAdd, onUpdate, onDelete, onRename
                                         <div className="action-buttons" style={{ display: 'flex', gap: '4px', marginLeft: '6px' }}>
                                             <button
                                                 onClick={() => startEdit(item)}
+                                                className="cc-item-action-btn"
                                                 style={{
                                                     background: 'transparent',
                                                     border: 'none',
                                                     cursor: 'pointer',
                                                     color: 'var(--color-text-muted)',
-                                                    width: '28px',
-                                                    height: '28px',
                                                     borderRadius: 'var(--radius-sm)',
                                                     transition: 'all 0.15s ease',
                                                     display: 'inline-flex',
@@ -1090,13 +985,12 @@ const CardGroup = ({ cardName, items, month, onAdd, onUpdate, onDelete, onRename
                                             </button>
                                             <button
                                                 onClick={() => promptDeleteItem(item)}
+                                                className="cc-item-action-btn"
                                                 style={{
                                                     background: 'transparent',
                                                     border: 'none',
                                                     cursor: 'pointer',
                                                     color: 'var(--color-text-muted)',
-                                                    width: '28px',
-                                                    height: '28px',
                                                     borderRadius: 'var(--radius-sm)',
                                                     transition: 'all 0.15s ease',
                                                     display: 'inline-flex',
@@ -1212,9 +1106,9 @@ const DaysRemainingBadge = ({ billDay, cardName, selectedMonth }) => {
                 fontWeight: 500,
                 padding: '2px 6px',
                 borderRadius: '12px',
-                background: 'rgba(16, 185, 129, 0.1)',
+                background: 'var(--color-success-bg)',
                 color: 'var(--color-success)',
-                border: '1px solid rgba(16, 185, 129, 0.2)',
+                border: '1px solid var(--color-success-border)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '3px',
@@ -1235,9 +1129,9 @@ const DaysRemainingBadge = ({ billDay, cardName, selectedMonth }) => {
                 fontWeight: 500,
                 padding: '2px 6px',
                 borderRadius: '12px',
-                background: 'rgba(239, 68, 68, 0.1)',
+                background: 'var(--color-danger-bg)',
                 color: 'var(--color-danger)',
-                border: '1px solid rgba(239, 68, 68, 0.2)',
+                border: '1px solid var(--color-danger-border)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '3px',
@@ -1258,19 +1152,19 @@ const DaysRemainingBadge = ({ billDay, cardName, selectedMonth }) => {
     let text = `${days} days left`;
 
     if (days === 0) {
-        badgeBg = 'rgba(239, 68, 68, 0.1)';
+        badgeBg = 'var(--color-danger-bg)';
         badgeColor = 'var(--color-danger)';
-        badgeBorder = '1px solid rgba(239, 68, 68, 0.2)';
+        badgeBorder = '1px solid var(--color-danger-border)';
         text = 'Bill today';
     } else if (days === 1) {
-        badgeBg = 'rgba(239, 68, 68, 0.08)';
+        badgeBg = 'var(--color-danger-bg)';
         badgeColor = 'var(--color-danger)';
-        badgeBorder = '1px solid rgba(239, 68, 68, 0.15)';
+        badgeBorder = '1px solid var(--color-danger-border)';
         text = 'Bill tomorrow';
     } else if (days <= 3) {
-        badgeBg = 'rgba(245, 158, 11, 0.1)';
-        badgeColor = '#d97706';
-        badgeBorder = '1px solid rgba(245, 158, 11, 0.2)';
+        badgeBg = 'var(--color-warning-bg)';
+        badgeColor = 'var(--color-warning)';
+        badgeBorder = '1px solid var(--color-warning-border)';
         text = `${days} days left`;
     }
 
@@ -1371,7 +1265,7 @@ const getDaysRemainingInfo = (billDay, cardName, selectedMonth, ccExpenses) => {
     } else if (days === 1) {
         return { text: 'Bill tomorrow', color: 'var(--color-danger)' };
     } else if (days <= 3) {
-        return { text: `${days} days left`, color: '#d97706' };
+        return { text: `${days} days left`, color: 'var(--color-warning)' };
     }
     return { text: `${days} days left`, color: 'var(--color-text-muted)' };
 };
@@ -1449,25 +1343,18 @@ const AddExpenseBottomSheet = ({ isOpen, onClose, cardName, onAdd, evaluateMath 
                     left: 0,
                     right: 0,
                     bottom: 0,
-                    background: 'rgba(0, 0, 0, 0.4)',
+                    background: 'var(--color-overlay)',
                     backdropFilter: 'blur(4px)',
                 }}
             />
 
             {/* Content Sheet / Modal */}
             <div
-                className="add-expense-sheet card"
+                className="add-expense-sheet card modal-card"
                 style={{
-                    position: 'relative',
-                    width: '100%',
-                    maxWidth: '500px',
-                    margin: '1rem',
-                    maxHeight: '90vh',
-                    overflowY: 'auto',
                     zIndex: 1001,
                     display: 'flex',
                     flexDirection: 'column',
-                    padding: '1.5rem',
                 }}
                 onClick={e => e.stopPropagation()}
             >
@@ -1475,15 +1362,17 @@ const AddExpenseBottomSheet = ({ isOpen, onClose, cardName, onAdd, evaluateMath 
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    marginBottom: '1.5rem'
+                    marginBottom: '1.25rem'
                 }}>
-                    <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text-main)' }}>
+                    <h2 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--color-text-main)', margin: 0 }}>
                         Add to {cardName}
                     </h2>
                     <button
+                        type="button"
                         onClick={onClose}
+                        aria-label="Close modal"
                         className="btn btn-ghost"
-                        style={{ padding: '0.5rem', minHeight: 'auto' }}
+                        style={{ padding: '0.5rem', minWidth: '44px', minHeight: '44px' }}
                     >
                         <X size={20} />
                     </button>
@@ -1550,6 +1439,7 @@ const AddExpenseBottomSheet = ({ isOpen, onClose, cardName, onAdd, evaluateMath 
                         bottom: 0 !important;
                         margin: 0 !important;
                         max-width: 100% !important;
+                        max-height: 88dvh !important;
                         border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
                         animation: mobileSheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
                     }

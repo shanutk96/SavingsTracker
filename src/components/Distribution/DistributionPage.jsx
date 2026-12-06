@@ -2,7 +2,9 @@ import React, { useState, useMemo, useRef } from 'react';
 import { useData } from '../../context/DataContext';
 import Button from '../UI/Button';
 import DeleteConfirmationModal from '../Dashboard/DeleteConfirmationModal';
-import { Plus, Minus, Trash2, SquarePen, AlertCircle, CheckCircle, MoreVertical } from 'lucide-react';
+import PortfolioAllocationChart from './PortfolioAllocationChart';
+import RowActionsMenu from '../UI/RowActionsMenu';
+import { Plus, Minus, AlertCircle, CheckCircle, MoreVertical } from 'lucide-react';
 
 const DistributionPage = () => {
     const {
@@ -21,7 +23,6 @@ const DistributionPage = () => {
     const [sortConfig, setSortConfig] = useState({ key: 'amount', direction: 'desc' });
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [itemToDelete, setItemToDelete] = useState(null);
-    const [activeDropdownId, setActiveDropdownId] = useState(null);
 
     const [isFormExpanded, setIsFormExpanded] = useState(false);
     const [toast, setToast] = useState(null);
@@ -243,20 +244,11 @@ const DistributionPage = () => {
                                 setIsFormExpanded(!isFormExpanded);
                             }
                         }}
-                        className={`btn ${isFormExpanded ? 'btn-ghost' : ''}`}
+                        className={`btn distribution-add-btn ${isFormExpanded ? 'btn-ghost' : ''}`}
                         style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '0.35rem',
-                            minHeight: '30px',
-                            padding: '0.3rem 0.6rem',
-                            background: isFormExpanded ? 'transparent' : 'var(--gradient-primary)',
-                            color: isFormExpanded ? 'var(--color-text-muted)' : 'white',
+                            background: isFormExpanded ? 'transparent' : 'var(--color-primary)',
+                            color: isFormExpanded ? 'var(--color-text-muted)' : 'var(--color-on-primary)',
                             border: isFormExpanded ? '1px dashed var(--color-border)' : 'none',
-                            borderRadius: 'var(--radius-md)',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            fontSize: '0.78rem'
                         }}
                     >
                         {isFormExpanded ? (
@@ -340,214 +332,118 @@ const DistributionPage = () => {
                 </div>
             )}
 
-            {/* Distribution List - Desktop */}
-            <div className="card desktop-only" style={{ padding: '1rem' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                        <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
-                            <th
-                                style={{ textAlign: 'left', padding: '0.6rem 0.75rem', color: 'var(--color-text-muted)', cursor: 'pointer', userSelect: 'none' }}
-                                onClick={() => requestSort('name')}
-                            >
-                                Asset {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                            </th>
-                            <th
-                                style={{ textAlign: 'right', padding: '0.6rem 0.75rem', color: 'var(--color-text-muted)', cursor: 'pointer', userSelect: 'none' }}
-                                onClick={() => requestSort('amount')}
-                            >
-                                Amount {sortConfig.key === 'amount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
-                            </th>
-                            <th style={{ textAlign: 'right', padding: '0.6rem 0.75rem', color: 'var(--color-text-muted)' }}>Allocation</th>
-                            <th style={{ textAlign: 'right', padding: '0.6rem 0.75rem', width: '60px', color: 'var(--color-text-muted)' }}>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {sortedDistributions.length === 0 ? (
-                            <tr>
-                                <td colSpan="4" style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-text-muted)' }}>
-                                    No distributions added yet.
-                                </td>
-                            </tr>
-                        ) : (
-                            sortedDistributions.map(item => {
-                                const percentage = totalDistributed > 0 ? (item.amount / totalDistributed) * 100 : 0;
-                                return (
-                                    <tr key={item.id} className="distribution-row" style={{ borderBottom: '1px solid var(--color-border)' }}>
-                                        <td style={{ padding: '0.5rem 0.75rem', fontWeight: 500 }}>
-                                            {item.name}
-                                            {item.isSalaryAccount && (
-                                                <span style={{
-                                                    color: 'var(--color-text-muted)',
-                                                    fontSize: '0.8rem',
-                                                    fontWeight: 400,
-                                                    marginLeft: '0.4rem'
-                                                }}>
-                                                    (Salary)
-                                                </span>
-                                            )}
-                                        </td>
-                                        <td style={{ padding: '0.5rem 0.75rem', textAlign: 'right' }}>{formatCurrency(item.amount)}</td>
-                                        <td style={{ padding: '0.5rem 0.75rem', textAlign: 'right' }}>
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
-                                                {/* Visual Allocation Bar */}
-                                                <div style={{
-                                                    width: '60px',
-                                                    height: '6px',
-                                                    background: 'var(--color-border)',
-                                                    borderRadius: '3px',
-                                                    overflow: 'hidden',
-                                                    display: 'inline-block'
-                                                }}>
-                                                    <div style={{
-                                                        width: `${percentage}%`,
-                                                        height: '100%',
-                                                        background: 'var(--gradient-primary)'
-                                                    }} />
-                                                </div>
-                                                <span style={{ fontWeight: 600, color: 'var(--color-primary)', minWidth: '42px', textAlign: 'right' }}>
-                                                    {percentage.toFixed(1)}%
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td style={{ padding: '0.5rem 0.75rem', textAlign: 'right', position: 'relative' }}>
-                                            <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-                                                <button
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        setActiveDropdownId(activeDropdownId === item.id ? null : item.id);
-                                                    }}
-                                                    style={{
-                                                        background: 'transparent',
-                                                        border: 'none',
-                                                        cursor: 'pointer',
-                                                        color: 'var(--color-text-muted)',
-                                                        padding: '4px',
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        justifyContent: 'center',
-                                                        borderRadius: '4px'
-                                                    }}
-                                                    className="btn-ghost"
-                                                    title="Actions"
-                                                >
-                                                    <MoreVertical size={16} />
-                                                </button>
- 
-                                                {activeDropdownId === item.id && (
-                                                    <>
-                                                        <div
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setActiveDropdownId(null);
-                                                            }}
-                                                            style={{
-                                                                position: 'fixed',
-                                                                top: 0,
-                                                                left: 0,
-                                                                right: 0,
-                                                                bottom: 0,
-                                                                zIndex: 999,
-                                                                background: 'transparent'
-                                                            }}
-                                                        />
-                                                        <div style={{
-                                                            position: 'absolute',
-                                                            right: '12px',
-                                                            top: '80%',
-                                                            background: 'var(--color-bg-surface)',
-                                                            border: '1px solid var(--color-border)',
-                                                            borderRadius: '6px',
-                                                            boxShadow: 'var(--shadow-md)',
-                                                            zIndex: 1000,
-                                                            display: 'flex',
-                                                            flexDirection: 'column',
-                                                            minWidth: '100px',
-                                                            padding: '4px 0',
-                                                            marginTop: '4px',
-                                                            animation: 'fadeIn 0.15s ease-out'
-                                                        }} onClick={e => e.stopPropagation()}>
-                                                            <button
-                                                                 onClick={() => {
-                                                                     setActiveDropdownId(null);
-                                                                     handleEdit(item);
-                                                                 }}
-                                                                 style={{
-                                                                     background: 'transparent',
-                                                                     border: 'none',
-                                                                     textAlign: 'left',
-                                                                     padding: '8px 12px',
-                                                                     cursor: 'pointer',
-                                                                     color: 'var(--color-text-main)',
-                                                                     fontSize: '0.85rem',
-                                                                     display: 'flex',
-                                                                     alignItems: 'center',
-                                                                     gap: '8px',
-                                                                     width: '100%',
-                                                                     borderRadius: '4px',
-                                                                     transition: 'all 0.15s ease'
-                                                                 }}
-                                                                 onMouseEnter={e => {
-                                                                     e.currentTarget.style.background = 'var(--color-primary-light)';
-                                                                     e.currentTarget.style.color = 'var(--color-primary)';
-                                                                 }}
-                                                                 onMouseLeave={e => {
-                                                                     e.currentTarget.style.background = 'transparent';
-                                                                     e.currentTarget.style.color = 'var(--color-text-main)';
-                                                                 }}
-                                                             >
-                                                                 <SquarePen size={13} /> Edit
-                                                             </button>
-                                                             <button
-                                                                 onClick={() => {
-                                                                     setActiveDropdownId(null);
-                                                                     handleDelete(item.id);
-                                                                 }}
-                                                                 style={{
-                                                                     background: 'transparent',
-                                                                     border: 'none',
-                                                                     textAlign: 'left',
-                                                                     padding: '8px 12px',
-                                                                     cursor: 'pointer',
-                                                                     color: 'var(--color-danger)',
-                                                                     fontSize: '0.85rem',
-                                                                     display: 'flex',
-                                                                     alignItems: 'center',
-                                                                     gap: '8px',
-                                                                     width: '100%',
-                                                                     borderRadius: '4px',
-                                                                     transition: 'all 0.15s ease'
-                                                                 }}
-                                                                 onMouseEnter={e => {
-                                                                     e.currentTarget.style.background = 'var(--color-danger-bg)';
-                                                                     e.currentTarget.style.color = 'var(--color-danger)';
-                                                                 }}
-                                                                 onMouseLeave={e => {
-                                                                     e.currentTarget.style.background = 'transparent';
-                                                                     e.currentTarget.style.color = 'var(--color-danger)';
-                                                                 }}
-                                                             >
-                                                                 <Trash2 size={13} /> Delete
-                                                             </button>
-                                                        </div>
-                                                    </>
-                                                )}
-                                            </div>
+            <div className="distribution-layout">
+                {/* Left Column (70% on desktop): Asset Table / Mobile List */}
+                <div style={{ minWidth: 0 }}>
+                    {/* Distribution List - Desktop */}
+                    <div className="card desktop-only" style={{ padding: '0.85rem 1rem', overflow: 'visible' }}>
+                        <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' }}>
+                            <colgroup>
+                                <col />
+                                <col style={{ width: '24%' }} />
+                                <col style={{ width: '28%' }} />
+                                <col style={{ width: '52px' }} />
+                            </colgroup>
+                            <thead>
+                                <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                    <th
+                                        style={{ textAlign: 'left', padding: '0.55rem 0.65rem', color: 'var(--color-text-muted)', cursor: 'pointer', userSelect: 'none' }}
+                                        onClick={() => requestSort('name')}
+                                    >
+                                        Asset {sortConfig.key === 'name' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                    </th>
+                                    <th
+                                        style={{ textAlign: 'right', padding: '0.55rem 0.65rem', color: 'var(--color-text-muted)', cursor: 'pointer', userSelect: 'none', whiteSpace: 'nowrap' }}
+                                        onClick={() => requestSort('amount')}
+                                    >
+                                        Amount {sortConfig.key === 'amount' && (sortConfig.direction === 'asc' ? '↑' : '↓')}
+                                    </th>
+                                    <th style={{ textAlign: 'right', padding: '0.55rem 0.65rem', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}>Allocation</th>
+                                    <th
+                                        style={{ textAlign: 'center', padding: '0.55rem 0.5rem', width: '52px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap' }}
+                                        aria-label="Actions"
+                                        title="Actions"
+                                    >
+                                        <MoreVertical size={14} aria-hidden="true" style={{ opacity: 0.7, verticalAlign: 'middle' }} />
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {sortedDistributions.length === 0 ? (
+                                    <tr>
+                                        <td colSpan="4" style={{ textAlign: 'center', padding: '1.5rem', color: 'var(--color-text-muted)' }}>
+                                            No distributions added yet.
                                         </td>
                                     </tr>
+                                ) : (
+                                    sortedDistributions.map((item, index) => {
+                                        const percentage = totalDistributed > 0 ? (item.amount / totalDistributed) * 100 : 0;
+                                        return (
+                                            <tr key={item.id} className="distribution-row" style={{ borderBottom: '1px solid var(--color-border)' }}>
+                                                <td style={{ padding: '0.5rem 0.65rem', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                    {item.name}
+                                                    {item.isSalaryAccount && (
+                                                        <span style={{
+                                                            color: 'var(--color-text-muted)',
+                                                            fontSize: '0.8rem',
+                                                            fontWeight: 400,
+                                                            marginLeft: '0.4rem'
+                                                        }}>
+                                                            (Salary)
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td style={{ padding: '0.5rem 0.65rem', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                                                    {formatCurrency(item.amount)}
+                                                </td>
+                                                <td style={{ padding: '0.5rem 0.65rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
+                                                        {/* Visual Allocation Bar */}
+                                                        <div style={{
+                                                            width: '48px',
+                                                            height: '6px',
+                                                            background: 'var(--color-border)',
+                                                            borderRadius: '3px',
+                                                            overflow: 'hidden',
+                                                            display: 'inline-block',
+                                                            flexShrink: 0
+                                                        }}>
+                                                            <div style={{
+                                                                width: `${percentage}%`,
+                                                                height: '100%',
+                                                                background: 'var(--color-primary)'
+                                                            }} />
+                                                        </div>
+                                                        <span style={{ fontWeight: 600, color: 'var(--color-primary)', minWidth: '44px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                                                            {percentage.toFixed(1)}%
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td style={{ padding: '0.35rem 0.5rem', textAlign: 'center', width: '52px' }}>
+                                                    <RowActionsMenu
+                                                        onEdit={() => handleEdit(item)}
+                                                        onDelete={() => handleDelete(item.id)}
+                                                        openUpward={sortedDistributions.length > 2 && index >= sortedDistributions.length - 2}
+                                                        itemLabel={item.name}
+                                                    />
+                                                </td>
+                                            </tr>
                                 );
                             })
                         )}
                         {/* Total Row */}
                         {distributions.length > 0 && (
                             <tr style={{ background: 'var(--color-bg-subtle)', fontWeight: 700 }}>
-                                <td style={{ padding: '0.6rem 0.75rem' }}>Total</td>
-                                <td style={{ padding: '0.6rem 0.75rem', textAlign: 'right' }}>{formatCurrency(totalDistributed)}</td>
-                                <td style={{ padding: '0.6rem 0.75rem', textAlign: 'right' }}>
+                                <td style={{ padding: '0.6rem 0.65rem' }}>Total</td>
+                                <td style={{ padding: '0.6rem 0.65rem', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                                    {formatCurrency(totalDistributed)}
+                                </td>
+                                <td style={{ padding: '0.6rem 0.65rem', textAlign: 'right', whiteSpace: 'nowrap' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', justifyContent: 'flex-end' }}>
-                                        <div style={{ width: '60px', height: '6px', background: 'var(--color-border)', borderRadius: '3px', overflow: 'hidden', display: 'inline-block' }}>
-                                            <div style={{ width: '100%', height: '100%', background: 'var(--gradient-primary)' }} />
+                                        <div style={{ width: '48px', height: '6px', background: 'var(--color-border)', borderRadius: '3px', overflow: 'hidden', display: 'inline-block', flexShrink: 0 }}>
+                                            <div style={{ width: '100%', height: '100%', background: 'var(--color-primary)' }} />
                                         </div>
-                                        <span style={{ minWidth: '42px', textAlign: 'right' }}>100.0%</span>
+                                        <span style={{ minWidth: '44px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>100.0%</span>
                                     </div>
                                 </td>
                                 <td></td>
@@ -565,7 +461,7 @@ const DistributionPage = () => {
                     </div>
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                        {sortedDistributions.map(item => {
+                        {sortedDistributions.map((item, index) => {
                             const percentage = totalDistributed > 0 ? (item.amount / totalDistributed) * 100 : 0;
                             return (
                                 <div key={item.id} style={{
@@ -595,111 +491,14 @@ const DistributionPage = () => {
                                                 </span>
                                             )}
                                         </div>
-                                        <div>
-                                            <button
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    setActiveDropdownId(activeDropdownId === item.id ? null : item.id);
-                                                }}
-                                                style={{
-                                                    background: 'transparent',
-                                                    border: 'none',
-                                                    cursor: 'pointer',
-                                                    color: 'var(--color-text-muted)',
-                                                    padding: '4px',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                    borderRadius: '4px',
-                                                    width: '44px',
-                                                    height: '44px'
-                                                }}
-                                                className="btn-ghost"
-                                                title="Actions"
-                                            >
-                                                <MoreVertical size={18} />
-                                            </button>
-                                            
-                                            {activeDropdownId === item.id && (
-                                                <>
-                                                    <div
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            setActiveDropdownId(null);
-                                                        }}
-                                                        style={{
-                                                            position: 'fixed',
-                                                            top: 0,
-                                                            left: 0,
-                                                            right: 0,
-                                                            bottom: 0,
-                                                            zIndex: 999,
-                                                            background: 'transparent'
-                                                        }}
-                                                    />
-                                                    <div style={{
-                                                        position: 'absolute',
-                                                        right: '0px',
-                                                        top: '100%',
-                                                        background: 'var(--color-bg-surface)',
-                                                        border: '1px solid var(--color-border)',
-                                                        borderRadius: '6px',
-                                                        boxShadow: 'var(--shadow-md)',
-                                                        zIndex: 1000,
-                                                        display: 'flex',
-                                                        flexDirection: 'column',
-                                                        minWidth: '120px',
-                                                        padding: '4px 0',
-                                                        marginTop: '4px'
-                                                    }} onClick={e => e.stopPropagation()}>
-                                                        <button
-                                                            onClick={() => {
-                                                                setActiveDropdownId(null);
-                                                                handleEdit(item);
-                                                            }}
-                                                            style={{
-                                                                background: 'transparent',
-                                                                border: 'none',
-                                                                textAlign: 'left',
-                                                                padding: '10px 12px',
-                                                                cursor: 'pointer',
-                                                                color: 'var(--color-text-main)',
-                                                                fontSize: '0.9rem',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: '8px',
-                                                                width: '100%',
-                                                                minHeight: '44px'
-                                                            }}
-                                                        >
-                                                            <SquarePen size={14} /> Edit
-                                                        </button>
-                                                        <button
-                                                            onClick={() => {
-                                                                setActiveDropdownId(null);
-                                                                handleDelete(item.id);
-                                                            }}
-                                                            style={{
-                                                                background: 'transparent',
-                                                                border: 'none',
-                                                                textAlign: 'left',
-                                                                padding: '10px 12px',
-                                                                cursor: 'pointer',
-                                                                color: 'var(--color-danger)',
-                                                                fontSize: '0.9rem',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: '8px',
-                                                                width: '100%',
-                                                                minHeight: '44px'
-                                                            }}
-                                                        >
-                                                            <Trash2 size={14} /> Delete
-                                                        </button>
-                                                    </div>
-                                                </>
-                                            )}
-                                        </div>
+                                        <RowActionsMenu
+                                            onEdit={() => handleEdit(item)}
+                                            onDelete={() => handleDelete(item.id)}
+                                            openUpward={sortedDistributions.length > 2 && index >= sortedDistributions.length - 2}
+                                            itemLabel={item.name}
+                                            triggerSize={44}
+                                            iconSize={18}
+                                        />
                                     </div>
 
                                     <div style={{
@@ -724,7 +523,7 @@ const DistributionPage = () => {
                                                     <div style={{
                                                         width: `${percentage}%`,
                                                         height: '100%',
-                                                        background: 'var(--gradient-primary)'
+                                                        background: 'var(--color-primary)'
                                                     }} />
                                                 </div>
                                                 <span style={{ fontWeight: 600, color: 'var(--color-primary)', fontSize: '0.85rem' }}>
@@ -756,11 +555,21 @@ const DistributionPage = () => {
                                 fontWeight: 700
                             }}>
                                 <span>Total Distributed</span>
-                                <span style={{ color: 'var(--color-primary)' }}>{formatCurrency(totalDistributed)}</span>
+                                <span style={{ color: 'var(--color-primary)', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(totalDistributed)}</span>
                             </div>
                         )}
                     </div>
                 )}
+            </div>
+                </div>
+
+                {/* Right Column (30% on desktop): Portfolio Allocation Donut Chart */}
+                <div style={{ minWidth: 0 }}>
+                    <PortfolioAllocationChart
+                        distributions={distributions}
+                        formatCurrency={formatCurrency}
+                    />
+                </div>
             </div>
 
             {toast && (

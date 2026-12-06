@@ -6,7 +6,8 @@ import AddEntryModal from './AddEntryModal';
 import EditBalanceModal from './EditBalanceModal';
 import DeleteConfirmationModal from './DeleteConfirmationModal';
 import Button from '../UI/Button';
-import { Plus, Wallet, PiggyBank, Receipt, TrendingUp } from 'lucide-react';
+import { Plus, Wallet, Receipt, TrendingUp } from 'lucide-react';
+import { computeDashboardMetrics, formatCurrency, formatCompactCurrency } from './dashboardUtils';
 
 const Dashboard = () => {
     const { entries, addEntry, updateEntry, deleteEntry, initialBalance, initialBalanceExpression, updateInitialBalance, distributions, updateDistribution } = useData();
@@ -18,70 +19,24 @@ const Dashboard = () => {
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
     const [salaryFilter, setSalaryFilter] = useState('Overall');
 
-    // Extract unique years from entries
-    const availableYears = [...new Set(entries.map(e => e.month.split(' ')[1]))].sort((a, b) => b - a);
-
-    // Filter Entries
-    const filteredEntries = selectedYear === 'All'
-        ? entries
-        : entries.filter(e => e.month.includes(selectedYear));
-
-    // Calculate Yearly Total Savings (Sum of savings for that year mostly)
-    // Note: The "Total Savings (EoM)" column in the table is a running total.
-    // The user likely wants to know how much they saved *in that specific year*, i.e., sum of monthly savings.
-    const yearlySavings = filteredEntries.reduce((acc, curr) => acc + (Number(curr.savings) || 0), 0);
-
-
-    // Calculate Stats
-    // Total Savings is the final running total (Initial + All Monthly Savings)
-    // Since entries are sorted descending (newest first), the first entry has the latest cumulative total.
-    // However, if we filter/sort differently in table, we should rely on the calculation. 
-    // DataContext returns entries sorted Descending (newest first).
-    // So entries[0].totalSavings is the current Total Balance.
-    const currentTotalSavings = entries.length > 0 ? entries[0].totalSavings : initialBalance;
-
-    // Average Calculations
-    // Average Calculations logic considering Salary Filter
-    // 1. Get Unique Salaries
-    const uniqueSalaries = [...new Set(entries.map(e => Number(e.salary)))].sort((a, b) => b - a);
-
-    // 2. Filter for Avg Savings Calculation
-    const entriesForAvg = salaryFilter === 'Overall'
-        ? entries
-        : entries.filter(e => Number(e.salary) === Number(salaryFilter));
-
-    const totalSavingsForAvg = entriesForAvg.reduce((acc, curr) => acc + (Number(curr.savings) || 0), 0);
-    const totalSalaryForAvg = entriesForAvg.reduce((acc, curr) => acc + (Number(curr.salary) || 0), 0);
-    const countForAvg = entriesForAvg.length;
-
-    const avgSavings = countForAvg > 0 ? totalSavingsForAvg / countForAvg : 0;
-    const avgSalary = countForAvg > 0 ? totalSalaryForAvg / countForAvg : 0;
-    const avgSavingsPercent = avgSalary > 0 ? Math.round((avgSavings / avgSalary) * 100) : 0;
-    const totalExpensesForAvg = entriesForAvg.reduce((acc, curr) => acc + (Number(curr.expense) || 0), 0);
-    const avgExpense = countForAvg > 0 ? totalExpensesForAvg / countForAvg : 0;
-
-    const formatCurrency = (val) => new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 0
-    }).format(val);
-
-
-
-    const formatCompactCurrency = (val) => {
-        const num = Number(val) || 0;
-        if (num >= 100000) {
-            return '₹' + (num / 100000).toFixed(2).replace(/\.00$/, '') + 'L';
-        }
-        if (num >= 1000) {
-            return '₹' + (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-        }
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: 'INR',
-            maximumFractionDigits: 0
-        }).format(num);
-    };
+    const {
+        availableYears,
+        filteredEntries,
+        yearlySavings,
+        currentTotalSavings,
+        currentYear,
+        currentYearSavings,
+        uniqueSalaries,
+        avgSavings,
+        avgSavingsPercent,
+        avgExpense,
+        averagingPeriodLabel,
+    } = computeDashboardMetrics({
+        entries,
+        initialBalance,
+        selectedYear,
+        salaryFilter,
+    });
 
     const handleSaveEntry = async (entryData) => {
         // Calculate Savings Delta
@@ -177,45 +132,30 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+            <div className="overview-stats-grid">
                 <StatCard
                     title="Total Savings"
                     value={formatCompactCurrency(currentTotalSavings)}
                     hoverValue={formatCurrency(currentTotalSavings)}
+                    secondaryText={`${currentYear} savings: ${formatCurrency(currentYearSavings)}`}
+                    icon={Wallet}
+                    variant="navy"
                 />
                 <StatCard
-                    title="Avg Expense"
+                    title="Average Expense"
                     value={formatCompactCurrency(avgExpense)}
                     hoverValue={formatCurrency(avgExpense)}
+                    secondaryText={averagingPeriodLabel}
+                    icon={Receipt}
+                    variant="expense"
                 />
                 <StatCard
-                    title="Avg Savings"
-                    value={
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
-                            {formatCompactCurrency(avgSavings)}
-                            <span style={{
-                                fontSize: '0.85rem',
-                                color: avgSavingsPercent >= 20 ? 'var(--color-success)' : 'var(--color-danger)',
-                                fontWeight: 600,
-                                whiteSpace: 'nowrap'
-                            }}>
-                                {avgSavingsPercent >= 20 ? '↗' : '↘'} {avgSavingsPercent}%
-                            </span>
-                        </div>
-                    }
-                    hoverValue={
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
-                            {formatCurrency(avgSavings)}
-                            <span style={{
-                                fontSize: '0.85rem',
-                                color: avgSavingsPercent >= 20 ? 'var(--color-success)' : 'var(--color-danger)',
-                                fontWeight: 600,
-                                whiteSpace: 'nowrap'
-                            }}>
-                                {avgSavingsPercent >= 20 ? '↗' : '↘'} {avgSavingsPercent}%
-                            </span>
-                        </div>
-                    }
+                    title="Average Savings"
+                    value={formatCompactCurrency(avgSavings)}
+                    hoverValue={formatCurrency(avgSavings)}
+                    secondaryText={`${avgSavingsPercent}% savings rate`}
+                    icon={TrendingUp}
+                    variant="savings"
                 />
             </div>
 
@@ -225,27 +165,14 @@ const Dashboard = () => {
 
                     <div className="header-controls">
                         <Button 
-                            onClick={handleOpenAdd} 
-                            style={{ 
-                                display: 'inline-flex', 
-                                alignItems: 'center', 
-                                justifyContent: 'center',
-                                minHeight: '34px',
-                                padding: '0.4rem 1rem',
-                                borderRadius: '9999px',
-                                fontSize: '0.85rem',
-                                gap: '0.35rem',
-                                whiteSpace: 'nowrap',
-                                height: 'auto',
-                                width: 'auto',
-                                flexShrink: 0
-                            }}
+                            onClick={handleOpenAdd}
+                            className="overview-add-btn"
                         >
                             <Plus size={14} />
                             Add Entry
                         </Button>
                         {selectedYear !== 'All' && (
-                            <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--color-primary)', background: 'var(--color-bg-subtle)', padding: '0.35rem 0.75rem', borderRadius: 'var(--radius-full)', textAlign: 'center', width: '100%' }}>
+                            <span className="overview-yearly-badge">
                                 Total saved: {formatCurrency(yearlySavings)}
                             </span>
                         )}

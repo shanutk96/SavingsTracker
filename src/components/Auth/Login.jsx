@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import Input from '../UI/Input';
 import Button from '../UI/Button';
+import ThemeToggle from '../UI/ThemeToggle';
 import { Wallet, ArrowRight } from 'lucide-react';
 import bgImage from '../../assets/login_bg.png';
 
@@ -68,16 +69,19 @@ const Login = () => {
             <div style={{
                 position: 'absolute',
                 top: 0, left: 0, right: 0, bottom: 0,
-                background: 'rgba(255, 255, 255, 0.3)', // Light overlay
-                // backdropFilter deleted to crisp up image
+                background: 'var(--color-login-overlay)',
             }} />
+
+            <div style={{ position: 'absolute', top: '1rem', right: '1rem', zIndex: 2 }}>
+                <ThemeToggle />
+            </div>
 
             <div className="card login-card" style={{
                 width: 'calc(100% - 2rem)',
                 maxWidth: '400px',
                 margin: '1rem',
-                backdropFilter: 'blur(10px)', /* Glass effect */
-                background: 'rgba(255, 255, 255, 0.8)',
+                backdropFilter: 'blur(12px)',
+                background: 'var(--color-login-card-bg)',
                 zIndex: 1,
                 animation: 'scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
             }}>
@@ -85,19 +89,18 @@ const Login = () => {
                     <div style={{
                         width: '56px',
                         height: '56px',
-                        background: 'var(--gradient-primary)',
+                        background: 'var(--color-primary)',
                         borderRadius: 'var(--radius-lg)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'white',
+                        color: 'var(--color-on-primary)',
                         margin: '0 auto 1rem',
-                        boxShadow: '0 10px 25px -5px rgba(124, 58, 237, 0.4)',
-                        transform: 'rotate(-5deg)'
+                        boxShadow: 'var(--shadow-md)',
                     }}>
                         <Wallet size={28} />
                     </div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', background: 'var(--gradient-primary)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                    <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>
                         {isLogin ? 'Welcome Back' : 'Create Account'}
                     </h1>
                     <p style={{ color: 'var(--color-text-muted)' }}>

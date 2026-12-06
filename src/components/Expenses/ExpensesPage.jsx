@@ -8,7 +8,7 @@ import ConfirmModal from '../UI/ConfirmModal';
 
 const ExpensesPage = () => {
     const { dailyExpenses, addDailyExpense, deleteDailyExpense, updateDailyExpense, evaluateMathExpression, renameCategory, categoriesList, addCategory, deleteCategory, deletedCategories } = useData();
-    const COLORS = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#E7E9ED', '#71B37C'];
+    const COLORS = ['#4F46E5', '#0EA5E9', '#16A34A', '#D97706', '#DC2626', '#8B5CF6', '#0D9488', '#DB2777'];
 
     // Month Selection
     const months = [
@@ -99,7 +99,6 @@ const ExpensesPage = () => {
     const [isManagerOpen, setIsManagerOpen] = useState(false);
     const [editingCategory, setEditingCategory] = useState(null); // The category currently being renamed
     const [newCategoryName, setNewCategoryName] = useState('');
-    const [hoveredCategory, setHoveredCategory] = useState(null);
 
     // Compute all unique categories dynamically - Now mostly relying on categoriesList
     // but we can still sort it or ensure uniqueness if needed.
@@ -306,6 +305,7 @@ const ExpensesPage = () => {
                         style={{
                             display: 'flex',
                             alignItems: 'center',
+                            justifyContent: 'center',
                             gap: '0.5rem',
                             border: '1px solid var(--color-border)',
                             cursor: 'pointer',
@@ -341,14 +341,16 @@ const ExpensesPage = () => {
                                     </Pie>
                                     <Tooltip
                                         formatter={(value) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value)}
-                                        contentStyle={{ background: 'var(--color-bg-card)', border: '1px solid var(--color-border)', borderRadius: '8px' }}
+                                        contentStyle={{ background: 'var(--color-bg-surface)', border: '1px solid var(--color-border)', borderRadius: '8px', color: 'var(--color-text-main)', boxShadow: 'var(--shadow-md)' }}
+                                        itemStyle={{ color: 'var(--color-text-main)' }}
+                                        labelStyle={{ color: 'var(--color-text-main)', fontWeight: 600 }}
                                     />
                                 </PieChart>
                             </ResponsiveContainer>
                             {/* Center Text */}
-                            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center' }}>
-                                <div style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>Total</div>
-                                <div style={{ fontSize: '1.2rem', fontWeight: 700 }}>
+                            <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', textAlign: 'center', maxWidth: '124px', width: '100%', padding: '0 4px', pointerEvents: 'none' }}>
+                                <div style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>Total</div>
+                                <div style={{ fontSize: '1.1rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                     {new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(totalExpense)}
                                 </div>
                             </div>
@@ -408,8 +410,8 @@ const ExpensesPage = () => {
                                 <button
                                     onClick={handleOpenAdd}
                                     style={{
-                                        background: 'var(--gradient-primary)',
-                                        color: 'white',
+                                        background: 'var(--color-primary)',
+                                        color: 'var(--color-on-primary)',
                                         border: 'none',
                                         borderRadius: '50px',
                                         padding: '0.8rem 1.5rem',
@@ -437,7 +439,7 @@ const ExpensesPage = () => {
             {
                 viewCategory && (
                     <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
                             <button
                                 onClick={() => setViewCategory(null)}
                                 style={{
@@ -557,8 +559,8 @@ const ExpensesPage = () => {
                                 <button
                                     onClick={handleOpenAdd}
                                     style={{
-                                        background: 'var(--gradient-primary)', // Use Primary Color
-                                        color: 'white',
+                                        background: 'var(--color-primary)',
+                                        color: 'var(--color-on-primary)',
                                         border: 'none',
                                         borderRadius: '50px',
                                         padding: '0.8rem 1.5rem',
@@ -587,7 +589,7 @@ const ExpensesPage = () => {
 
             {/* Add Modal */}
             <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title={editingId ? "Edit Transaction" : "Add Transaction"}>
-                <form onSubmit={handleAddSubmit} style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                <form onSubmit={handleAddSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
                     {/* Amount */}
                     <div>
@@ -731,24 +733,24 @@ const ExpensesPage = () => {
 
             {/* Category Manager Modal */}
             <Modal isOpen={isManagerOpen} onClose={() => setIsManagerOpen(false)} title="Manage Categories">
-                <div style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
 
 
 
                     <p style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)', marginBottom: '0.5rem' }}>
                         Retire or rename categories. Renaming a category will update all historical transactions.
                     </p>
-                    <div style={{ maxHeight: '400px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+                    <div style={{ maxHeight: '360px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                         {allCategories.map(cat => (
                             <div
                                 key={cat}
-                                onMouseEnter={() => setHoveredCategory(cat)}
-                                onMouseLeave={() => setHoveredCategory(null)}
+                                className="category-row"
                                 style={{
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'space-between',
-                                    padding: '0.75rem',
+                                    gap: '0.5rem',
+                                    padding: '0.65rem 0.75rem',
                                     background: 'var(--color-bg-subtle)',
                                     borderRadius: '8px',
                                     border: '1px solid var(--color-border)',
@@ -756,39 +758,39 @@ const ExpensesPage = () => {
                                 }}
                             >
                                 {editingCategory === cat ? (
-                                    <div style={{ display: 'flex', gap: '0.5rem', flex: 1 }}>
+                                    <div style={{ display: 'flex', gap: '0.5rem', flex: 1, minWidth: 0 }}>
                                         <input
                                             autoFocus
                                             type="text"
                                             value={newCategoryName}
                                             onChange={(e) => setNewCategoryName(e.target.value)}
                                             className="input-field"
-                                            style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }}
+                                            style={{ padding: '0.4rem 0.75rem', fontSize: '0.9rem', minWidth: 0 }}
                                         />
                                         <button
+                                            type="button"
                                             onClick={() => handleRenameSubmit(cat)}
-                                            style={{ background: 'var(--gradient-primary)', color: 'white', border: 'none', borderRadius: '4px', padding: '0.4rem', cursor: 'pointer' }}
+                                            aria-label="Save category name"
+                                            style={{ background: 'var(--color-primary)', color: 'var(--color-on-primary)', border: 'none', borderRadius: '6px', minWidth: '38px', minHeight: '38px', padding: '0.4rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                                         >
                                             <Check size={16} />
                                         </button>
                                         <button
+                                            type="button"
                                             onClick={() => setEditingCategory(null)}
-                                            style={{ background: 'transparent', color: 'var(--color-text-muted)', border: 'none', borderRadius: '4px', padding: '0.4rem', cursor: 'pointer' }}
+                                            aria-label="Cancel rename"
+                                            style={{ background: 'transparent', color: 'var(--color-text-muted)', border: 'none', borderRadius: '6px', minWidth: '38px', minHeight: '38px', padding: '0.4rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
                                         >
                                             <X size={16} />
                                         </button>
                                     </div>
                                 ) : (
                                     <>
-                                        <span style={{ fontWeight: 500 }}>{cat}</span>
-                                        <div style={{
-                                            display: 'flex',
-                                            gap: '0.5rem',
-                                            opacity: hoveredCategory === cat ? 1 : 0,
-                                            transition: 'opacity 0.2s',
-                                            pointerEvents: hoveredCategory === cat ? 'auto' : 'none'
-                                        }}>
+                                        <span style={{ fontWeight: 500, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{cat}</span>
+                                        <div className="category-row-actions">
                                             <button
+                                                type="button"
+                                                className="category-action-btn"
                                                 onClick={() => {
                                                     setEditingCategory(cat);
                                                     setNewCategoryName(cat);
@@ -798,7 +800,6 @@ const ExpensesPage = () => {
                                                     border: 'none',
                                                     cursor: 'pointer',
                                                     color: 'var(--color-text-muted)',
-                                                    padding: '6px',
                                                     borderRadius: 'var(--radius-sm)',
                                                     transition: 'all 0.15s ease',
                                                     display: 'inline-flex',
@@ -814,17 +815,19 @@ const ExpensesPage = () => {
                                                     e.currentTarget.style.background = 'transparent';
                                                 }}
                                                 title="Rename"
+                                                aria-label={`Rename ${cat}`}
                                             >
-                                                <SquarePen size={14} />
+                                                <SquarePen size={15} />
                                             </button>
                                             <button
+                                                type="button"
+                                                className="category-action-btn"
                                                 onClick={() => confirmCategoryDelete(cat)}
                                                 style={{
                                                     background: 'transparent',
                                                     border: 'none',
                                                     cursor: 'pointer',
                                                     color: 'var(--color-text-muted)',
-                                                    padding: '6px',
                                                     borderRadius: 'var(--radius-sm)',
                                                     transition: 'all 0.15s ease',
                                                     display: 'inline-flex',
@@ -840,8 +843,9 @@ const ExpensesPage = () => {
                                                     e.currentTarget.style.background = 'transparent';
                                                 }}
                                                 title="Delete"
+                                                aria-label={`Delete ${cat}`}
                                             >
-                                                <Trash2 size={14} />
+                                                <Trash2 size={15} />
                                             </button>
                                         </div>
                                     </>

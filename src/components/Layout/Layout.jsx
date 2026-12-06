@@ -1,13 +1,18 @@
 import React from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar';
+import ErrorBoundary from '../UI/ErrorBoundary';
 
 const Layout = () => {
+    const location = useLocation();
+
     return (
         <>
             <Navbar />
             <main className="container main-content" style={{ flex: 1 }}>
-                <Outlet />
+                <ErrorBoundary key={location.pathname}>
+                    <Outlet />
+                </ErrorBoundary>
             </main>
             <footer style={{
                 padding: '2rem',

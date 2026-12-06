@@ -63,7 +63,11 @@ const AnalyticsPage = () => {
 
     // Extract unique years from entries
     const availableYears = useMemo(() => {
-        const years = new Set(entries.map(e => e.month.split(' ')[1]));
+        const years = new Set(
+            entries
+                .map(e => (typeof e?.month === 'string' ? e.month.split(' ')[1] : undefined))
+                .filter(Boolean)
+        );
         const currentYear = new Date().getFullYear().toString();
         years.add(currentYear);
         return Array.from(years).sort((a, b) => b - a); // Newest first
@@ -79,6 +83,7 @@ const AnalyticsPage = () => {
     const data = useMemo(() => {
         // Helper to parse "Jan 2025" to a comparable value
         const getMonthValue = (monthStr) => {
+            if (!monthStr || typeof monthStr !== 'string') return 0;
             const [m, y] = monthStr.split(' ');
             const monthIndex = [
                 'January', 'February', 'March', 'April', 'May', 'June',
@@ -98,7 +103,7 @@ const AnalyticsPage = () => {
         // Filter by selected year
         const filtered = selectedYear === 'All'
             ? entries
-            : entries.filter(entry => entry.month.endsWith(selectedYear));
+            : entries.filter(entry => typeof entry?.month === 'string' && entry.month.endsWith(selectedYear));
 
         // Clone and sort chronologically (Oldest -> Newest)
         const sorted = [...filtered].sort((a, b) => getMonthValue(a.month) - getMonthValue(b.month));
@@ -119,18 +124,18 @@ const AnalyticsPage = () => {
 
     return (
         <div className="container" style={{ paddingBottom: '4rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
+            <div className="flex-responsive" style={{ marginBottom: '1.5rem' }}>
                 <div>
                     <h2 style={{ fontSize: '1.5rem', fontWeight: 700, color: 'var(--color-text-main)', marginBottom: '0.5rem' }}>Financial Trends</h2>
                     <p style={{ color: 'var(--color-text-muted)' }}>Visualize your income, expenses, and savings over time.</p>
                 </div>
 
                 {/* Year Filter Dropdown with Arrows */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Button variant="ghost" onClick={handlePrevYear} disabled={selectedYear !== 'All' && selectedYear === availableYears[availableYears.length - 1]} style={{ padding: '0.5rem' }}>
+                <div className="date-selector-group">
+                    <Button variant="ghost" onClick={handlePrevYear} disabled={selectedYear !== 'All' && selectedYear === availableYears[availableYears.length - 1]} aria-label="Previous year">
                         <ChevronLeft size={20} />
                     </Button>
-                    <div style={{ position: 'relative', minWidth: '120px' }}>
+                    <div style={{ position: 'relative', flex: 1, minWidth: '120px' }}>
                         <div
                             onClick={() => setIsYearDropdownOpen(!isYearDropdownOpen)}
                             className="input-field"
@@ -215,29 +220,32 @@ const AnalyticsPage = () => {
                             </div>
                         )}
                     </div>
-                    <Button variant="ghost" onClick={handleNextYear} disabled={selectedYear === 'All'} style={{ padding: '0.5rem' }}>
+                    <Button variant="ghost" onClick={handleNextYear} disabled={selectedYear === 'All'} aria-label="Next year">
                         <ChevronRight size={20} />
                     </Button>
                 </div>
             </div>
 
-            <div className="card" style={{ height: '400px', width: '100%', padding: '1.5rem' }}>
+            <div className="card analytics-chart-card">
                 {data.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart
                             data={data}
-                            margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+                            margin={{ top: 8, right: 12, left: 0, bottom: 5 }}
                         >
                             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
                             <XAxis
                                 dataKey="name"
                                 stroke="var(--color-text-muted)"
+                                tick={{ fill: 'var(--color-text-muted)' }}
                                 fontSize={12}
                                 tickLine={false}
                                 axisLine={false}
                             />
                             <YAxis
+                                width={48}
                                 stroke="var(--color-text-muted)"
+                                tick={{ fill: 'var(--color-text-muted)' }}
                                 fontSize={12}
                                 tickFormatter={(val) => `₹${val / 1000}k`}
                                 tickLine={false}
@@ -248,18 +256,20 @@ const AnalyticsPage = () => {
                                     backgroundColor: 'var(--color-bg-surface)',
                                     borderColor: 'var(--color-border)',
                                     borderRadius: '8px',
-                                    boxShadow: 'var(--shadow-md)'
+                                    boxShadow: 'var(--shadow-md)',
+                                    color: 'var(--color-text-main)'
                                 }}
+                                itemStyle={{ color: 'var(--color-text-main)' }}
                                 formatter={(value) => formatCurrency(value)}
                                 labelStyle={{ color: 'var(--color-text-main)', fontWeight: 600 }}
                             />
                             <Legend
                                 content={() => (
-                                    <div style={{ display: 'flex', justifyContent: 'center', gap: '2rem', paddingTop: '20px', userSelect: 'none' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem 1.25rem', paddingTop: '14px', userSelect: 'none', flexWrap: 'wrap' }}>
                                         {[
-                                            { key: 'expense', label: 'Expense', color: '#F43F5E' },
-                                            { key: 'salary', label: 'Salary', color: '#10B981' },
-                                            { key: 'savings', label: 'Savings', color: '#4F46E5' }
+                                            { key: 'expense', label: 'Expense', color: 'var(--color-danger)' },
+                                            { key: 'salary', label: 'Salary', color: 'var(--color-success)' },
+                                            { key: 'savings', label: 'Savings', color: 'var(--color-primary)' }
                                         ].map(({ key, label, color }) => {
                                             const isActive = visibleLines[key];
                                             return (
@@ -311,30 +321,30 @@ const AnalyticsPage = () => {
                             <Line
                                 type="monotone"
                                 dataKey="salary"
-                                stroke="#10B981" // emerald-500
+                                stroke="var(--color-success)"
                                 strokeWidth={2}
                                 name="Salary"
-                                dot={{ r: 4, strokeWidth: 2 }}
+                                dot={{ r: 4, strokeWidth: 2, fill: 'var(--color-bg-surface)' }}
                                 activeDot={{ r: 6 }}
                                 hide={!visibleLines.salary}
                             />
                             <Line
                                 type="monotone"
                                 dataKey="expense"
-                                stroke="#F43F5E" // red-500
+                                stroke="var(--color-danger)"
                                 strokeWidth={2}
                                 name="Expense"
-                                dot={{ r: 4, strokeWidth: 2 }}
+                                dot={{ r: 4, strokeWidth: 2, fill: 'var(--color-bg-surface)' }}
                                 activeDot={{ r: 6 }}
                                 hide={!visibleLines.expense}
                             />
                             <Line
                                 type="monotone"
                                 dataKey="savings"
-                                stroke="#4F46E5" // violet-500 (Primary)
+                                stroke="var(--color-primary)"
                                 strokeWidth={3}
                                 name="Savings"
-                                dot={{ r: 4, strokeWidth: 2 }}
+                                dot={{ r: 4, strokeWidth: 2, fill: 'var(--color-bg-surface)' }}
                                 activeDot={{ r: 6 }}
                                 hide={!visibleLines.savings}
                             />

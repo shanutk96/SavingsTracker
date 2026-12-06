@@ -13,7 +13,7 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemName, itemTyp
                     width: '3rem',
                     height: '3rem',
                     borderRadius: '50%',
-                    background: 'var(--color-danger-subtle, rgba(239, 68, 68, 0.1))',
+                    background: 'var(--color-danger-bg)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -39,7 +39,7 @@ const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, itemName, itemTyp
                     <Button
                         variant="primary"
                         onClick={onConfirm}
-                        style={{ flex: 1, background: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+                        style={{ flex: 1, background: 'var(--color-danger)', borderColor: 'var(--color-danger)', color: 'var(--color-on-primary)' }}
                     >
                         Delete Entry
                     </Button>

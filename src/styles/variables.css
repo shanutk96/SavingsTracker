@@ -1,70 +1,142 @@
 :root {
-  /* HSL Color Palette - Vibrant & Premium */
-  --hue-primary: 243; /* Indigo */
-  --hue-secondary: 188; /* Cyan / Accent */
-  --hue-success: 160; /* Emerald */
-  --hue-danger: 350; /* Rose / Expense */
-  --hue-warning: 35;  /* Amber */
-  
-  /* Primary Colors */
-  --color-primary: hsl(var(--hue-primary), 75%, 59%); /* #4F46E5 */
-  --color-primary-hover: hsl(var(--hue-primary), 75%, 49%);
-  --color-primary-light: hsl(var(--hue-primary), 75%, 96%);
-  
-  /* Gradients */
-  --gradient-primary: linear-gradient(135deg, hsl(var(--hue-primary), 75%, 59%) 0%, hsl(var(--hue-secondary), 95%, 43%) 100%);
-  --gradient-surface: linear-gradient(180deg, #ffffff 0%, #F5F7FB 100%);
-  --gradient-bg: #F5F7FB;
+  color-scheme: light;
 
-  /* Semantic Colors */
-  --color-success: hsl(var(--hue-success), 84%, 39%); /* #10B981 */
-  --color-success-bg: hsl(var(--hue-success), 84%, 94%);
-  --color-danger: hsl(var(--hue-danger), 89%, 60%); /* #F43F5E */
-  --color-danger-bg: hsl(var(--hue-danger), 89%, 95%);
-  
+  /* Primary & Semantic Palette (Light Mode) */
+  --color-primary: #4F46E5;
+  --color-primary-hover: #4338CA;
+  --color-primary-light: #EEF2FF;
+  --color-primary-rgb: 79, 70, 229;
+  --color-on-primary: #FFFFFF;
+
+  --color-success: #16A34A;
+  --color-success-bg: #ECFDF5;
+  --color-success-border: rgba(22, 163, 74, 0.22);
+
+  --color-danger: #DC2626;
+  --color-danger-bg: #FEF2F2;
+  --color-danger-border: rgba(220, 38, 38, 0.22);
+
+  --color-warning: #D97706;
+  --color-warning-bg: rgba(217, 119, 6, 0.1);
+  --color-warning-border: rgba(217, 119, 6, 0.22);
+
+  --color-info: #2563EB;
+
   /* Surfaces & Backgrounds */
-  --color-bg-body: #F5F7FB;
-  --color-bg-surface: #ffffff;
-  --color-bg-subtle: hsl(210, 10%, 96%);
-  
-  /* Typography */
-  --color-text-main: hsl(250, 40%, 15%); /* Deep violet-black */
-  --color-text-muted: hsl(250, 15%, 55%);
-  --color-border: hsl(250, 20%, 90%);
-  
+  --color-bg-body: #F8FAFC;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-card: #FFFFFF;
+  --color-bg-subtle: #F1F5F9;
+
+  /* Typography & Borders */
+  --color-text-main: #0F172A;
+  --color-text-muted: #64748B;
+  --color-border: #E2E8F0;
+  --color-border-subtle: #F1F5F9;
+
+  /* Summary Highlight Card (Navy) */
+  --color-navy-card: #172554;
+  --color-navy-card-border: #1E3A8A;
+  --color-navy-card-hover-border: #2546A3;
+
+  /* Overlays & Glass Surfaces */
+  --color-overlay: rgba(15, 23, 42, 0.45);
+  --color-login-overlay: rgba(248, 250, 252, 0.55);
+  --color-login-card-bg: rgba(255, 255, 255, 0.9);
+
+  /* Compact Row Actions Menu */
+  --color-action-menu-bg: #0F172A;
+  --color-action-menu-border: #25324B;
+  --color-action-menu-shadow: 0 8px 20px rgba(2, 6, 23, 0.24);
+  --color-action-edit-bg: rgba(59, 130, 246, 0.15);
+  --color-action-edit-bg-hover: rgba(59, 130, 246, 0.25);
+  --color-action-edit-border: rgba(59, 130, 246, 0.28);
+  --color-action-edit-accent: #3B82F6;
+  --color-action-delete-bg: rgba(239, 68, 68, 0.15);
+  --color-action-delete-bg-hover: rgba(239, 68, 68, 0.25);
+  --color-action-delete-border: rgba(239, 68, 68, 0.28);
+  --color-action-delete-accent: #EF4444;
+  --color-action-delete-icon: #F87171;
+  --color-action-menu-text: #F8FAFC;
+  --color-action-menu-chevron: rgba(248, 250, 252, 0.72);
+
   /* Spacing */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
-  
+
   /* BorderRadius */
-  --radius-sm: 0.5rem; /* Slightly softer */
+  --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-full: 9999px;
-  
-  /* Shadows */
-  --shadow-sm: 0 2px 4px rgb(100 0 200 / 0.05); /* Colored shadows */
-  --shadow-md: 0 4px 12px rgb(100 0 200 / 0.08), 0 2px 4px rgb(100 0 200 / 0.05);
-  --shadow-lg: 0 12px 24px rgb(100 0 200 / 0.12), 0 4px 8px rgb(100 0 200 / 0.06);
-  --shadow-glow: 0 0 20px hsl(var(--hue-primary), 90%, 60%, 0.3);
+
+  /* Subtle Shadows */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 10px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.1), 0 4px 8px rgba(15, 23, 42, 0.05);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-bounce: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-theme: 200ms ease;
 }
 
 .dark {
-    --color-bg-body: hsl(260, 30%, 10%);
-    --color-bg-surface: hsl(260, 25%, 15%);
-    --color-bg-subtle: hsl(260, 20%, 20%);
-    --color-text-main: hsl(260, 20%, 95%);
-    --color-text-muted: hsl(260, 15%, 70%);
-    --color-border: hsl(260, 20%, 25%);
-    --gradient-bg: linear-gradient(135deg, hsl(260, 30%, 10%) 0%, hsl(280, 30%, 8%) 100%);
-    --shadow-sm: 0 2px 4px rgb(0 0 0 / 0.2);
-    --shadow-md: 0 4px 12px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+
+  /* Primary & Semantic Palette (Dark Mode) */
+  --color-primary: #818CF8;
+  --color-primary-hover: #A5B4FC;
+  --color-primary-light: rgba(129, 140, 248, 0.16);
+  --color-primary-rgb: 129, 140, 248;
+  --color-on-primary: #0F172A;
+
+  --color-success: #4ADE80;
+  --color-success-bg: rgba(74, 222, 128, 0.14);
+  --color-success-border: rgba(74, 222, 128, 0.25);
+
+  --color-danger: #F87171;
+  --color-danger-bg: rgba(248, 113, 113, 0.14);
+  --color-danger-border: rgba(248, 113, 113, 0.25);
+
+  --color-warning: #FBBF24;
+  --color-warning-bg: rgba(251, 191, 36, 0.14);
+  --color-warning-border: rgba(251, 191, 36, 0.25);
+
+  --color-info: #60A5FA;
+
+  /* Surfaces & Backgrounds */
+  --color-bg-body: #0F172A;
+  --color-bg-surface: #1E293B;
+  --color-bg-card: #1E293B;
+  --color-bg-subtle: #293548;
+
+  /* Typography & Borders */
+  --color-text-main: #F1F5F9;
+  --color-text-muted: #94A3B8;
+  --color-border: #334155;
+  --color-border-subtle: #283548;
+
+  /* Summary Highlight Card (Navy) */
+  --color-navy-card: #172554;
+  --color-navy-card-border: #1E3A8A;
+  --color-navy-card-hover-border: #3B82F6;
+
+  /* Overlays & Glass Surfaces */
+  --color-overlay: rgba(2, 6, 23, 0.65);
+  --color-login-overlay: rgba(15, 23, 42, 0.8);
+  --color-login-card-bg: rgba(30, 41, 59, 0.9);
+
+  /* Compact Row Actions Menu */
+  --color-action-menu-bg: #0F172A;
+  --color-action-menu-border: #334155;
+  --color-action-menu-shadow: 0 10px 24px rgba(2, 6, 23, 0.48);
+
+  /* Subtle Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.36), 0 2px 4px rgba(0, 0, 0, 0.22);
+  --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.48), 0 4px 8px rgba(0, 0, 0, 0.28);
 }
