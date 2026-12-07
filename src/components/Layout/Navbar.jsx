@@ -1,8 +1,9 @@
-import { LogOut, Wallet, User, Menu, X } from 'lucide-react';
+import { LogOut, User, Menu, X } from 'lucide-react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Button from '../UI/Button';
 import ThemeToggle from '../UI/ThemeToggle';
+import BrandLogo from '../UI/BrandLogo';
 import { useState, useEffect } from 'react';
 
 const Navbar = () => {
@@ -49,21 +50,12 @@ const Navbar = () => {
                 alignItems: 'center',
                 justifyContent: 'space-between'
             }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', minWidth: 0 }}>
-                    <div style={{
-                        width: '32px',
-                        height: '32px',
-                        background: 'var(--color-primary)',
-                        borderRadius: 'var(--radius-md)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: 'var(--color-on-primary)',
-                        flexShrink: 0
-                    }}>
-                        <Wallet size={18} />
-                    </div>
-                    <span style={{ fontWeight: 700, fontSize: '1.05rem', whiteSpace: 'nowrap' }}>SavingsTracker</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+                    <BrandLogo size={30} />
+                    <span style={{ fontWeight: 700, fontSize: '1.05rem', whiteSpace: 'nowrap', letterSpacing: '-0.01em' }}>
+                        <span style={{ color: 'var(--color-text-main)' }}>Savings</span>
+                        <span style={{ color: 'var(--color-primary)' }}>Tracker</span>
+                    </span>
                 </div>
 
                 {user && (

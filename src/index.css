@@ -30,10 +30,12 @@ textarea {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg-body);
   color: var(--color-text-main);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 /* Animations */

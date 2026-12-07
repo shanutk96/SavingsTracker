@@ -3,7 +3,8 @@ import { useAuth } from '../../context/AuthContext';
 import Input from '../UI/Input';
 import Button from '../UI/Button';
 import ThemeToggle from '../UI/ThemeToggle';
-import { Wallet, ArrowRight } from 'lucide-react';
+import BrandLogo from '../UI/BrandLogo';
+import { ArrowRight } from 'lucide-react';
 import bgImage from '../../assets/login_bg.png';
 
 const Login = () => {
@@ -87,20 +88,18 @@ const Login = () => {
             }}>
                 <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
                     <div style={{
-                        width: '56px',
-                        height: '56px',
-                        background: 'var(--color-primary)',
-                        borderRadius: 'var(--radius-lg)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'var(--color-on-primary)',
-                        margin: '0 auto 1rem',
-                        boxShadow: 'var(--shadow-md)',
+                        margin: '0 auto 0.85rem',
                     }}>
-                        <Wallet size={28} />
+                        <BrandLogo size={48} />
                     </div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--color-text-main)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '1.125rem', marginBottom: '0.35rem', letterSpacing: '-0.01em' }}>
+                        <span style={{ color: 'var(--color-text-main)' }}>Savings</span>
+                        <span style={{ color: 'var(--color-primary)' }}>Tracker</span>
+                    </div>
+                    <h1 style={{ fontSize: '1.65rem', fontWeight: 700, marginBottom: '0.45rem', color: 'var(--color-text-main)' }}>
                         {isLogin ? 'Welcome Back' : 'Create Account'}
                     </h1>
                     <p style={{ color: 'var(--color-text-muted)' }}>
